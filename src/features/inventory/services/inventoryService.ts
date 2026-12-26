@@ -4,10 +4,16 @@ import {
   unwrapApiResponse,
 } from '../../../core/api/httpClient'
 import type { ApiResponse } from '../../../core/api/types'
+import { env } from '../../../core/config/env'
+import { inventoryMock } from '../mocks/inventoryMock'
 import type { Product, ProductFormValues } from '../types/inventory'
 
 export const inventoryService = {
   async list(): Promise<Product[]> {
+    if (env.useMockApi) {
+      return inventoryMock.list()
+    }
+
     try {
       const { data } = await httpClient.get<ApiResponse<{ products: Product[] }>>('/inventory')
       return unwrapApiResponse(data).products
@@ -17,6 +23,10 @@ export const inventoryService = {
   },
 
   async create(payload: ProductFormValues): Promise<Product> {
+    if (env.useMockApi) {
+      return inventoryMock.create(payload)
+    }
+
     try {
       const { data } = await httpClient.post<ApiResponse<{ product: Product }>>(
         '/inventory',
@@ -29,6 +39,10 @@ export const inventoryService = {
   },
 
   async update(id: number, payload: ProductFormValues): Promise<Product> {
+    if (env.useMockApi) {
+      return inventoryMock.update(id, payload)
+    }
+
     try {
       const { data } = await httpClient.patch<ApiResponse<{ product: Product }>>(
         `/inventory/${id}`,
