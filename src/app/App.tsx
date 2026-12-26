@@ -44,7 +44,7 @@ const modalTitles: Record<Exclude<ModalType, null>, string> = {
 }
 
 function App() {
-  const { user, error: authError, login, logout, clearError } = useAuth()
+  const { user, authError, isSubmitting, login, logout, clearError } = useAuth()
   const {
     products,
     visibleProducts,
@@ -126,11 +126,18 @@ function App() {
     setShowMenu(false)
     setView(0)
     resetFilters()
-    logout()
+    void logout()
   }
 
   if (!user) {
-    return <AuthScreen error={authError} onLogin={login} onClearError={clearError} />
+    return (
+      <AuthScreen
+        error={authError}
+        isSubmitting={isSubmitting}
+        onLogin={login}
+        onClearError={clearError}
+      />
+    )
   }
 
   const inventorySection = (

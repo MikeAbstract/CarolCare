@@ -1,7 +1,21 @@
-import { AUTH_STORAGE_KEY, DEMO_CREDENTIALS, DEMO_USER } from '../constants/authConstants'
-import type { AuthUser, LoginCredentials } from '../types/auth'
+import {
+  extractApiError,
+  httpClient,
+  unwrapApiResponse,
+} from '../../../core/api/httpClient'
+import type { ApiResponse } from '../../../core/api/types'
+import { DEMO_CREDENTIALS, DEMO_USER } from '../constants/authConstants'
+import type {
+  AuthSession,
+  AuthUser,
+  LoginPayload,
+  LoginResponse,
+  RegisterPayload,
+} from '../types/auth'
 
-function buildUserFromEmail(email: string): AuthUser {
+const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_AUTH !== 'false'
+
+function buildDemoUser(email: string): AuthUser {
   const normalized = email.trim().toLowerCase()
   if (normalized === DEMO_CREDENTIALS.email) {
     return DEMO_USER
@@ -22,48 +36,79 @@ function buildUserFromEmail(email: string): AuthUser {
       .toUpperCase() || 'UC'
 
   return {
+    id: `demo-${normalized}`,
     name,
     email: normalized,
-    role: 'Operador de inventario',
+    role: 'OPERATOR',
     initials,
     warehouse: 'Almacén central',
+    isActive: true,
   }
 }
 
 export const authService = {
-  getStoredUser(): AuthUser | null {
+  async login(payload: LoginPayload): Promise<LoginResponse> {
+    if (USE_MOCK_AUTH) {
+      const cleanEmail = payload.email.trim()
+      if (!cleanEmail || !cleanEmail.includes('@')) {
+        throw new Error('Ingresa un correo electrónico válido.')
+      }
+      if (payload.password.trim().length < 4) {
+        throw new Error('La contraseña debe tener al menos 4 caracteres.')
+      }
+
+      return {
+        accessToken: 'demo-access-token',
+        refreshToken: 'demo-refresh-token',
+        sessionId: 'demo-session-1',
+        user: buildDemoUser(cleanEmail),
+      }
+    }
+
     try {
-      const raw = window.localStorage.getItem(AUTH_STORAGE_KEY)
-      if (!raw) return null
-      return JSON.parse(raw) as AuthUser
-    } catch {
-      return null
+      const { data } = await httpClient.post<ApiResponse<LoginResponse>>('/auth/login', payload)
+      return unwrapApiResponse(data)
+    } catch (error) {
+      throw extractApiError(error)
     }
   },
 
-  login({ email, password }: LoginCredentials): AuthUser {
-    const cleanEmail = email.trim()
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      throw new Error('Ingresa un correo electrónico válido.')
-    }
-    if (password.trim().length < 4) {
-      throw new Error('La contraseña debe tener al menos 4 caracteres.')
+  async register(payload: RegisterPayload): Promise<AuthUser> {
+    if (USE_MOCK_AUTH) {
+      return buildDemoUser(payload.email)
     }
 
-    const user = buildUserFromEmail(cleanEmail)
     try {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user))
-    } catch {
-      // Ignore storage quota / privacy mode errors
+      const { data } = await httpClient.post<ApiResponse<{ user: AuthUser }>>(
+        '/auth/register',
+        payload,
+      )
+      return unwrapApiResponse(data).user
+    } catch (error) {
+      throw extractApiError(error)
     }
-    return user
   },
 
-  logout(): void {
+  async logout(): Promise<void> {
+    if (USE_MOCK_AUTH) return
+
     try {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY)
-    } catch {
-      // Ignore storage errors
+      await httpClient.post<ApiResponse<{ message: string }>>('/auth/logout')
+    } catch (error) {
+      throw extractApiError(error)
+    }
+  },
+
+  async listSessions(): Promise<AuthSession[]> {
+    if (USE_MOCK_AUTH) return []
+
+    try {
+      const { data } = await httpClient.get<ApiResponse<{ sessions: AuthSession[] }>>(
+        '/auth/sessions',
+      )
+      return unwrapApiResponse(data).sessions
+    } catch (error) {
+      throw extractApiError(error)
     }
   },
 }

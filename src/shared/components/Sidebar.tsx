@@ -1,4 +1,4 @@
-import type { AuthUser } from '../../features/auth'
+import { authRoleLabels, type AuthUser } from '../../features/auth'
 import { navItems } from '../constants/navigation'
 import { Icon } from './Icon'
 
@@ -77,18 +77,27 @@ export function Sidebar({
 
         <div className="pb-4">
           <div className="mb-4 flex items-center gap-2 rounded-[9px] border border-white/15 bg-white/5 px-3 py-2.5 text-[#d4e6e0]">
-            <span className="size-2 rounded-full bg-[#72cf9e]" /> {user.warehouse}
+            <span className="size-2 rounded-full bg-[#72cf9e]" />{' '}
+            {user.warehouse || 'Almacén central'}
           </div>
           <button
             onClick={onOpenProfile}
             className="flex min-h-14 w-full items-center gap-2.5 rounded-[9px] border-t border-white/15 pt-2 text-left hover:bg-white/10"
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#d9ece4] font-bold text-[#19554a]">
-              {user.initials}
+              {user.initials ||
+                user.name
+                  .split(' ')
+                  .slice(0, 2)
+                  .map(n => n[0])
+                  .join('')
+                  .toUpperCase()}
             </span>
             <span className="min-w-0 flex-1">
               <strong className="block truncate">{user.name}</strong>
-              <span className="block truncate text-[#c2d9d3]">{user.role}</span>
+              <span className="block truncate text-[#c2d9d3]">
+                {authRoleLabels[user.role] ?? user.role}
+              </span>
             </span>
             <Icon name="down" size={15} />
           </button>

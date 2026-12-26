@@ -1,5 +1,5 @@
 import { uiTokens } from '../../core/theme/uiTokens'
-import type { AuthUser } from '../../features/auth'
+import { authRoleLabels, type AuthUser } from '../../features/auth'
 import { Icon } from './Icon'
 
 interface ProfileContentProps {
@@ -8,16 +8,27 @@ interface ProfileContentProps {
 }
 
 export function ProfileContent({ user, onLogout }: ProfileContentProps) {
+  const initials =
+    user.initials ||
+    user.name
+      .split(' ')
+      .slice(0, 2)
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+  const roleLabel = authRoleLabels[user.role] ?? user.role
+  const warehouse = user.warehouse || 'Almacén central'
+
   return (
     <div className="flex flex-1 flex-col p-5 sm:p-6">
       <div className="flex items-center gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#d9ece4] text-base font-bold text-[#19554a]">
-          {user.initials}
+          {initials}
         </span>
         <div>
           <p className="text-xl font-bold">{user.name}</p>
           <p className="text-muted">
-            {user.role} · {user.warehouse}
+            {roleLabel} · {warehouse}
           </p>
         </div>
       </div>
@@ -29,7 +40,7 @@ export function ProfileContent({ user, onLogout }: ProfileContentProps) {
         </div>
         <div>
           <dt className={uiTokens.muted}>Ubicación asignada</dt>
-          <dd className="mt-0.5 font-semibold text-ink">{user.warehouse}</dd>
+          <dd className="mt-0.5 font-semibold text-ink">{warehouse}</dd>
         </div>
       </dl>
 

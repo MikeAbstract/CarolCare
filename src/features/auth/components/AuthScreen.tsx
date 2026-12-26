@@ -2,22 +2,23 @@ import { useState, type FormEvent } from 'react'
 import { uiTokens } from '../../../core/theme/uiTokens'
 import { Icon } from '../../../shared/components/Icon'
 import { DEMO_CREDENTIALS } from '../constants/authConstants'
-import type { LoginCredentials } from '../types/auth'
+import type { LoginPayload } from '../types/auth'
 
 interface AuthScreenProps {
-  error: string
-  onLogin: (credentials: LoginCredentials) => boolean
+  error: string | null
+  isSubmitting: boolean
+  onLogin: (credentials: LoginPayload) => Promise<boolean>
   onClearError: () => void
 }
 
-export function AuthScreen({ error, onLogin, onClearError }: AuthScreenProps) {
+export function AuthScreen({ error, isSubmitting, onLogin, onClearError }: AuthScreenProps) {
   const [email, setEmail] = useState<string>(DEMO_CREDENTIALS.email)
   const [password, setPassword] = useState<string>(DEMO_CREDENTIALS.password)
   const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    onLogin({ email, password })
+    void onLogin({ email, password })
   }
 
   const fillDemoCredentials = () => {
@@ -160,8 +161,12 @@ export function AuthScreen({ error, onLogin, onClearError }: AuthScreenProps) {
                 </div>
               </label>
 
-              <button type="submit" className={`${uiTokens.primary} mt-1 w-full`}>
-                Entrar al panel <Icon name="arrow" size={17} />
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`${uiTokens.primary} mt-1 w-full disabled:cursor-not-allowed disabled:opacity-60`}
+              >
+                {isSubmitting ? 'Ingresando...' : 'Entrar al panel'} <Icon name="arrow" size={17} />
               </button>
             </form>
 
