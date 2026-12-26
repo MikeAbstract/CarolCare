@@ -48,6 +48,8 @@ function App() {
   const {
     products,
     visibleProducts,
+    isSaving,
+    error: inventoryError,
     totalUnits,
     totalValue,
     lowStockProducts,
@@ -66,7 +68,8 @@ function App() {
     setShowFilters,
     resetFilters,
     saveProduct,
-  } = useInventory()
+    refreshProducts,
+  } = useInventory({ enabled: Boolean(user) })
 
   const { formattedDate, isoDate } = useCurrentDate()
   const [view, setView] = useState<number>(0)
@@ -102,9 +105,10 @@ function App() {
     setForm(prev => ({ ...prev, [key]: value }))
   }
 
-  const handleSaveProduct = (e: FormEvent) => {
+  const handleSaveProduct = async (e: FormEvent) => {
     e.preventDefault()
-    if (!saveProduct(form, selected)) return
+    const ok = await saveProduct(form, selected)
+    if (!ok) return
     setAlertsRead(false)
     setModal(null)
     setNotice(selected ? 'Registro actualizado' : 'Producto registrado')
@@ -211,6 +215,25 @@ function App() {
               <time dateTime={isoDate}>{formattedDate}</time>
             </div>
           </div>
+
+          {inventoryError && (
+            <div
+              role="alert"
+              className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#f0c77c] bg-[#fff4df] px-4 py-3 text-sm font-semibold text-[#815000]"
+            >
+              <span className="flex items-center gap-2">
+                <Icon name="alert" size={18} />
+                {inventoryError}
+              </span>
+              <button
+                type="button"
+                onClick={() => void refreshProducts()}
+                className="font-bold underline underline-offset-2 hover:text-ink"
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
 
           {view === 0 && (
             <div className="grid gap-5">
@@ -338,6 +361,7 @@ function App() {
           <ProductFormContent
             form={form}
             selected={selected}
+            isSaving={isSaving}
             onChange={updateFormField}
             onCancel={() => setModal(null)}
             onSubmit={handleSaveProduct}

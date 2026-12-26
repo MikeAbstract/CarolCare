@@ -1,16 +1,45 @@
-import { useMemo, useState } from 'react'
-import { seedProducts } from '../constants/inventoryConstants'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { inventoryService } from '../services/inventoryService'
 import type { Product, ProductFormValues } from '../types/inventory'
 import { stockState } from '../utils/stockState'
 
-export function useInventory() {
-  const [products, setProducts] = useState<Product[]>(seedProducts)
+interface UseInventoryOptions {
+  enabled?: boolean
+}
+
+export function useInventory({ enabled = true }: UseInventoryOptions = {}) {
+  const [products, setProducts] = useState<Product[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [stage, setStage] = useState<number | null>(null)
   const [status, setStatus] = useState('')
   const [abc, setAbc] = useState('')
   const [supplier, setSupplier] = useState('')
   const [showFilters, setShowFilters] = useState(false)
+
+  const loadProducts = useCallback(async () => {
+    setIsLoading(true)
+    setError(null)
+    try {
+      const items = await inventoryService.list()
+      setProducts(items)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo cargar el inventario.')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) {
+      setProducts([])
+      setError(null)
+      return
+    }
+    void loadProducts()
+  }, [enabled, loadProducts])
 
   const totalUnits = useMemo(() => products.reduce((sum, p) => sum + p.qty, 0), [products])
   const totalValue = useMemo(
@@ -41,40 +70,61 @@ export function useInventory() {
     [products, stage, status, abc, supplier, query],
   )
 
-  const resetFilters = () => {
+  const resetFilters = useCallback(() => {
     setQuery('')
     setStage(null)
     setStatus('')
     setAbc('')
     setSupplier('')
     setShowFilters(false)
-  }
+  }, [])
 
-  const saveProduct = (form: ProductFormValues, selected: Product | null): boolean => {
-    if (!form.name.trim() || !form.location.trim()) return false
-    const id = selected?.id ?? Math.max(...products.map(p => p.id), 0) + 1
-    const product: Product = {
-      ...form,
-      id,
-      name: form.name.trim(),
-      code:
-        form.tag === 'RFID'
-          ? form.code.trim()
-          : selected?.tag === 'QR'
-            ? selected.code
-            : `CC-${String(id + 1000).padStart(5, '0')}`,
-    }
-    if (!product.code) return false
+  const saveProduct = useCallback(
+    async (form: ProductFormValues, selected: Product | null): Promise<boolean> => {
+      if (!form.name.trim() || !form.location.trim()) return false
+      if (form.tag === 'RFID' && !form.code.trim()) return false
 
-    setProducts(items =>
-      selected ? items.map(p => (p.id === id ? product : p)) : [product, ...items],
-    )
-    return true
-  }
+      const nextId = Math.max(...products.map(p => p.id), 0) + 1
+      const payload: ProductFormValues = {
+        ...form,
+        name: form.name.trim(),
+        location: form.location.trim(),
+        supplier: form.supplier.trim(),
+        code:
+          form.tag === 'RFID'
+            ? form.code.trim()
+            : selected?.tag === 'QR'
+              ? selected.code
+              : `CC-${String(nextId + 1000).padStart(5, '0')}`,
+      }
+
+      setIsSaving(true)
+      setError(null)
+      try {
+        const saved = selected
+          ? await inventoryService.update(selected.id, payload)
+          : await inventoryService.create(payload)
+
+        setProducts(items =>
+          selected ? items.map(p => (p.id === saved.id ? saved : p)) : [saved, ...items],
+        )
+        return true
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'No se pudo guardar el producto.')
+        return false
+      } finally {
+        setIsSaving(false)
+      }
+    },
+    [products],
+  )
 
   return {
     products,
     visibleProducts,
+    isLoading,
+    isSaving,
+    error,
     totalUnits,
     totalValue,
     lowStockProducts,
@@ -93,5 +143,6 @@ export function useInventory() {
     setShowFilters,
     resetFilters,
     saveProduct,
+    refreshProducts: loadProducts,
   }
 }

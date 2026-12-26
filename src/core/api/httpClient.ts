@@ -1,9 +1,10 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { RefreshResponse } from '../../features/auth/types/auth'
 import { tokenStorage } from '../auth/tokenStorage'
+import { env } from '../config/env'
 import type { ApiResponse } from './types'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api'
+const API_BASE_URL = env.apiBaseUrl
 
 type UnauthorizedHandler = () => void
 let unauthorizedHandler: UnauthorizedHandler | null = null

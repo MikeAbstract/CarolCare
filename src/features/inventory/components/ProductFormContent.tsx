@@ -12,6 +12,7 @@ import {
 interface ProductFormContentProps {
   form: ProductFormValues
   selected: Product | null
+  isSaving?: boolean
   onChange: <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) => void
   onCancel: () => void
   onSubmit: (e: FormEvent) => void
@@ -20,6 +21,7 @@ interface ProductFormContentProps {
 export function ProductFormContent({
   form,
   selected,
+  isSaving = false,
   onChange,
   onCancel,
   onSubmit,
@@ -175,11 +177,15 @@ export function ProductFormContent({
       </div>
 
       <div className="mt-auto flex flex-wrap justify-end gap-2 border-t border-line p-5 sm:p-6">
-        <button type="button" className={uiTokens.control} onClick={onCancel}>
+        <button type="button" className={uiTokens.control} onClick={onCancel} disabled={isSaving}>
           Cancelar
         </button>
-        <button type="submit" className={uiTokens.primary}>
-          <Icon name="check" size={17} /> Guardar registro
+        <button
+          type="submit"
+          disabled={isSaving}
+          className={`${uiTokens.primary} disabled:cursor-not-allowed disabled:opacity-60`}
+        >
+          <Icon name="check" size={17} /> {isSaving ? 'Guardando...' : 'Guardar registro'}
         </button>
       </div>
     </form>
