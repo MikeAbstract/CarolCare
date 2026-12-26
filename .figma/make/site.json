@@ -1,0 +1,10 @@
+{
+  "description": "Manage inventory, track products from receiving to sale, monitor IoT sensors, and optimize replenishment with EOQ, JIT, and ABC insights.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
