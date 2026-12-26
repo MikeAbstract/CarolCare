@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { AuthScreen, useAuth } from '../features/auth'
 import {
   AbcDistributionCard,
   InventoryModelsView,
@@ -43,6 +44,7 @@ const modalTitles: Record<Exclude<ModalType, null>, string> = {
 }
 
 function App() {
+  const { user, error: authError, login, logout, clearError } = useAuth()
   const {
     products,
     visibleProducts,
@@ -119,6 +121,18 @@ function App() {
     setShowFilters(true)
   }
 
+  const handleLogout = () => {
+    setModal(null)
+    setShowMenu(false)
+    setView(0)
+    resetFilters()
+    logout()
+  }
+
+  if (!user) {
+    return <AuthScreen error={authError} onLogin={login} onClearError={clearError} />
+  }
+
   const inventorySection = (
     <InventoryTableCard
       products={visibleProducts}
@@ -147,11 +161,13 @@ function App() {
   return (
     <div className="min-h-screen bg-mist text-sm text-ink">
       <Sidebar
+        user={user}
         view={view}
         showMenu={showMenu}
         onCloseMenu={() => setShowMenu(false)}
         onNavigate={go}
         onOpenProfile={() => setModal('profile')}
+        onLogout={handleLogout}
       />
 
       <div className="min-w-0 lg:ml-[232px]">
@@ -336,7 +352,7 @@ function App() {
             }}
           />
         )}
-        {modal === 'profile' && <ProfileContent />}
+        {modal === 'profile' && <ProfileContent user={user} onLogout={handleLogout} />}
       </DrawerDialog>
 
       <ToastNotice message={notice} />
