@@ -2,7 +2,7 @@
 
 Prototipo de panel web para la gestión de inventario de almacén: existencias, trazabilidad, clasificación ABC y monitoreo de condiciones. Desarrollado con React, TypeScript y Tailwind CSS.
 
-> **Estado:** el frontend sigue usando datos de ejemplo para inventario. El backend ASP.NET Core se está desarrollando por fases; esta primera fase cubre autenticación y sesiones. IoT y RFID siguen simulados.
+> **Estado:** autenticación, sesiones y CRUD de inventario están implementados en el backend. El frontend aún usa datos de ejemplo para inventario; IoT y RFID siguen simulados.
 
 ## Funcionalidades
 
@@ -88,4 +88,4 @@ dotnet run --project backend/CarolCare.Api/CarolCare.Api.csproj
 
 El backend genera una clave JWT temporal si `Auth:SigningKey` no está configurada en Development. Fuera de Development se debe establecer `Auth__SigningKey` mediante configuración segura.
 
-Endpoints disponibles en esta fase: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout` y `GET /api/auth/sessions`. El registro público solo acepta el rol `OPERATOR`; cuentas administrativas requieren un proceso de alta protegido, que queda pendiente.
+Endpoints disponibles: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/sessions` y `GET /api/inventory`. Los endpoints `POST /api/inventory`, `PATCH /api/inventory/{id}` y `DELETE /api/inventory/{id}` requieren `ADMIN` o `WAREHOUSE_MANAGER`. El registro público solo acepta el rol `OPERATOR`; cuentas administrativas requieren un proceso de alta protegido, que queda pendiente. La interfaz todavía no consume esta API.
