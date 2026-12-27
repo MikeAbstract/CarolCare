@@ -1,8 +1,0 @@
-bin/
-obj/
-TestResults/
-.vs/
-*.user
-*.suo
-appsettings.Local.json
-appsettings.*.local.json
