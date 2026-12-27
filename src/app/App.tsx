@@ -32,6 +32,7 @@ import { ToastNotice } from '../shared/components/ToastNotice'
 import { navItems, viewSummaries } from '../shared/constants/navigation'
 import { useCurrentDate } from '../shared/hooks/useCurrentDate'
 import { money, units } from '../shared/utils/formatters'
+import { env } from '../core/config/env'
 
 type ModalType = 'add' | 'edit' | 'detail' | 'alerts' | 'profile' | null
 
@@ -44,8 +45,21 @@ const modalTitles: Record<Exclude<ModalType, null>, string> = {
 }
 
 function App() {
-  const { user, canWrite, authError, isSubmitting, login, register, logout, clearError } =
-    useAuth()
+  const {
+    user,
+    canWrite,
+    authError,
+    isSubmitting,
+    login,
+    register,
+    logout,
+    sessions,
+    currentSessionId,
+    isLoadingSessions,
+    sessionsError,
+    loadSessions,
+    clearError,
+  } = useAuth()
   const {
     products,
     visibleProducts,
@@ -88,6 +102,10 @@ function App() {
     const timer = window.setTimeout(() => setNotice(''), 3500)
     return () => window.clearTimeout(timer)
   }, [notice])
+
+  useEffect(() => {
+    if (modal === 'profile') void loadSessions()
+  }, [modal, loadSessions])
 
   const go = (next: number) => {
     setView(next)
@@ -403,7 +421,18 @@ function App() {
             }}
           />
         )}
-        {modal === 'profile' && <ProfileContent user={user} onLogout={handleLogout} />}
+        {modal === 'profile' && (
+          <ProfileContent
+            user={user}
+            sessions={sessions}
+            currentSessionId={currentSessionId}
+            isLoadingSessions={isLoadingSessions}
+            sessionsError={sessionsError}
+            isMockMode={env.useMockApi}
+            onLogout={handleLogout}
+            onRefreshSessions={() => void loadSessions()}
+          />
+        )}
       </DrawerDialog>
 
       <ToastNotice message={notice} />
