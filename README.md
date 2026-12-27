@@ -2,7 +2,7 @@
 
 Prototipo de panel web para la gestión de inventario de almacén: existencias, trazabilidad, clasificación ABC y monitoreo de condiciones. Desarrollado con React, TypeScript y Tailwind CSS.
 
-> **Nota:** es una demostración exclusivamente de frontend. Utiliza datos de ejemplo, no tiene backend ni base de datos y los cambios se pierden al recargar la página. Las lecturas de sensores IoT y RFID son simuladas.
+> **Estado:** el frontend sigue usando datos de ejemplo para inventario. El backend ASP.NET Core se está desarrollando por fases; esta primera fase cubre autenticación y sesiones. IoT y RFID siguen simulados.
 
 ## Funcionalidades
 
@@ -66,7 +66,7 @@ La aplicación estará disponible en `http://localhost:8443`. El puerto puede ca
 
 ```text
 ├── src/
-│   ├── App.tsx          # Componente principal e interfaz
+│   ├── app/App.tsx      # Componente principal e interfaz
 │   ├── main.tsx         # Punto de entrada de React
 │   ├── index.css        # Estilos globales y tema de Tailwind
 │   └── vite-env.d.ts    # Tipos de Vite
@@ -75,3 +75,17 @@ La aplicación estará disponible en `http://localhost:8443`. El puerto puede ca
 ├── tsconfig.json
 └── package.json
 ```
+
+## Backend en desarrollo
+
+La API ASP.NET Core 10 está en `backend/CarolCare.Api` y usa EF Core con SQL Server. En Development usa la instancia local `localhost\SQLEXPRESS` y la base aislada `CarolCareAuthDev`; las migraciones se aplican al iniciar.
+
+```bash
+dotnet build backend/CarolCare.sln
+dotnet test backend/CarolCare.sln
+dotnet run --project backend/CarolCare.Api/CarolCare.Api.csproj
+```
+
+El backend genera una clave JWT temporal si `Auth:SigningKey` no está configurada en Development. Fuera de Development se debe establecer `Auth__SigningKey` mediante configuración segura.
+
+Endpoints disponibles en esta fase: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout` y `GET /api/auth/sessions`. El registro público solo acepta el rol `OPERATOR`; cuentas administrativas requieren un proceso de alta protegido, que queda pendiente.
