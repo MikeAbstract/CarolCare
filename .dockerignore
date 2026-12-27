@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+!.env.compose.example
+node_modules
+dist
+coverage
+*.log

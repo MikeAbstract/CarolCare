@@ -82,3 +82,21 @@ La aplicación estará disponible en `http://localhost:8443`. El puerto puede ca
 El backend ASP.NET Core 10 se mantiene en el repositorio [CarolCare Backend](https://github.com/juansteven-dev/CarolCare). Su README contiene los requisitos de SQL Server, configuración de cuentas y comandos de build y pruebas.
 
 Para conectar este frontend, copia `.env.example` a `.env`, cambia `VITE_USE_MOCK_API` a `false` y conserva `VITE_API_BASE_URL=http://localhost:4000/api`. Inicia la API antes de arrancar Vite. Con `VITE_USE_MOCK_API=true`, la interfaz usa sus datos de demostración.
+
+## Ejecutar frontend, API y base de datos con Docker
+
+Esta es la forma recomendada para iniciar el proyecto completo desde un clon limpio. Se necesita Git y Docker Desktop con contenedores Linux habilitados. El repositorio backend debe quedar como carpeta hermana de este frontend:
+
+```powershell
+git clone https://github.com/MikeAbstract/CarolCare.git
+git clone https://github.com/juansteven-dev/CarolCare.git CarolCare-Backend
+cd CarolCare
+Copy-Item .env.compose.example .env
+docker compose up --build
+```
+
+En Bash, usa `cp .env.compose.example .env` en lugar de `Copy-Item`.
+
+Abre `http://localhost:8080` e inicia sesión con los valores locales de `.env`: `admin.local@carolcare.test` y `CarolCareLocal2026!`. En el primer inicio, la API aplica las migraciones, crea el administrador y carga 10 productos de demostración. El volumen `carolcare-sql-data` conserva la base al detener los servicios con `docker compose down`; `docker compose down --volumes` la elimina y borra sus datos.
+
+El frontend sirve la API mediante un proxy interno. Para que compañeros de la misma red entren desde otro equipo, comparte la dirección IP del equipo que ejecuta Docker, por ejemplo `http://192.168.1.20:8080`, y permite ese puerto en el firewall. SQL Server y la API no se publican directamente en la red. Las claves del archivo de ejemplo son solo para desarrollo local; cámbialas antes de alojar el sistema para otras personas.
