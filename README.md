@@ -61,6 +61,7 @@ La aplicación estará disponible en `http://localhost:8443`. El puerto puede ca
 | `npm run build` | Genera la versión de producción en `dist/` |
 | `npm run preview` | Sirve localmente la versión de producción |
 | `npm run format` | Formatea el código con oxfmt |
+| `npm run typecheck` | Valida el código TypeScript, incluyendo la configuración de Vitest |
 
 ## Estructura principal
 
