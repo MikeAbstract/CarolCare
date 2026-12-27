@@ -166,8 +166,8 @@ export function AuthScreen({
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    minLength={4}
-                    autoComplete="current-password"
+                    minLength={isRegistering ? 8 : undefined}
+                    autoComplete={isRegistering ? 'new-password' : 'current-password'}
                     className={`${uiTokens.field} pr-11`}
                     value={password}
                     onChange={e => {
@@ -186,6 +186,10 @@ export function AuthScreen({
                   </button>
                 </div>
               </label>
+
+              {isRegistering && (
+                <p className="-mt-2 text-xs text-muted">Usa al menos 8 caracteres.</p>
+              )}
 
               <button
                 type="submit"
