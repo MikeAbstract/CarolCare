@@ -10,6 +10,7 @@ import { stockState } from '../utils/stockState'
 interface InventoryTableCardProps {
   products: Product[]
   totalCount: number
+  suppliers: string[]
   query: string
   stage: number | null
   status: string
@@ -20,6 +21,7 @@ interface InventoryTableCardProps {
   onToggleFilters: () => void
   onStatusChange: (value: string) => void
   onAbcChange: (value: string) => void
+  onSupplierChange: (value: string) => void
   onClearStage: () => void
   onClearSupplier: () => void
   onClearQuery: () => void
@@ -30,6 +32,7 @@ interface InventoryTableCardProps {
 export function InventoryTableCard({
   products,
   totalCount,
+  suppliers,
   query,
   stage,
   status,
@@ -40,6 +43,7 @@ export function InventoryTableCard({
   onToggleFilters,
   onStatusChange,
   onAbcChange,
+  onSupplierChange,
   onClearStage,
   onClearSupplier,
   onClearQuery,
@@ -57,12 +61,12 @@ export function InventoryTableCard({
         </div>
         <button className={uiTokens.control} aria-expanded={showFilters} onClick={onToggleFilters}>
           <Icon name="filter" size={17} /> Filtros
-          {(status || abc) && <span className="size-2 rounded-full bg-emerald" />}
+          {(status || abc || supplier) && <span className="size-2 rounded-full bg-emerald" />}
         </button>
       </div>
 
       {showFilters && (
-        <div className="grid grid-cols-1 gap-2 border-t border-line px-5 py-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 border-t border-line px-5 py-3 sm:grid-cols-3">
           <label className="grid gap-1 font-semibold">
             Estado
             <select
@@ -85,6 +89,19 @@ export function InventoryTableCard({
             >
               <option value="">Todas las clases</option>
               {Object.keys(abcStyles).map(s => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1 font-semibold">
+            Proveedor
+            <select
+              className={uiTokens.field}
+              value={supplier}
+              onChange={e => onSupplierChange(e.target.value)}
+            >
+              <option value="">Todos los proveedores</option>
+              {suppliers.map(s => (
                 <option key={s}>{s}</option>
               ))}
             </select>
@@ -126,12 +143,13 @@ export function InventoryTableCard({
           <thead className="border-y border-line bg-[#f5f8f7] text-muted">
             <tr>
               {[
-                ['Producto', 'w-[28%] pl-5'],
-                ['ABC', 'w-[9%]'],
-                ['QR / RFID', 'w-[18%]'],
-                ['Stock / EOQ', 'w-[19%]'],
-                ['Estado', 'w-[18%]'],
-                ['Acción', 'w-[8%]'],
+                ['Producto', 'w-[22%] pl-5'],
+                ['ABC', 'w-[8%]'],
+                ['QR / RFID', 'w-[15%]'],
+                ['Stock / EOQ', 'w-[17%]'],
+                ['Estado', 'w-[15%]'],
+                ['Proveedor', 'w-[16%]'],
+                ['Acción', 'w-[7%]'],
               ].map(([label, width]) => (
                 <th scope="col" key={label} className={`${width} py-3 font-semibold`}>
                   <span className={label === 'Acción' ? 'sr-only' : ''}>{label}</span>
@@ -170,6 +188,9 @@ export function InventoryTableCard({
                     {stockState(p)}
                   </Pill>
                 </td>
+                <td className="pr-2">
+                  <span className="block truncate text-ink">{p.supplier || '—'}</span>
+                </td>
                 <td>
                   <button
                     className="grid size-11 place-items-center rounded-lg text-emerald hover:bg-mist"
@@ -192,7 +213,10 @@ export function InventoryTableCard({
             <div className="flex flex-wrap justify-between gap-2">
               <div>
                 <h3 className="font-bold">{p.name}</h3>
-                <p className={uiTokens.muted}>{p.type}</p>
+                <p className={uiTokens.muted}>
+                  {p.type}
+                  {p.supplier ? ` · ${p.supplier}` : ''}
+                </p>
               </div>
               <div className="flex flex-wrap items-start gap-1">
                 <Pill className={abcStyles[p.abc]}>{p.abc}</Pill>

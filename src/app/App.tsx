@@ -181,6 +181,7 @@ function App() {
     <InventoryTableCard
       products={visibleProducts}
       totalCount={products.length}
+      suppliers={suppliers}
       query={query}
       stage={stage}
       status={status}
@@ -191,6 +192,7 @@ function App() {
       onToggleFilters={() => setShowFilters(!showFilters)}
       onStatusChange={setStatus}
       onAbcChange={setAbc}
+      onSupplierChange={setSupplier}
       onClearStage={() => setStage(null)}
       onClearSupplier={() => setSupplier('')}
       onClearQuery={() => setQuery('')}
@@ -381,7 +383,7 @@ function App() {
             />
           )}
 
-          <footer className="mt-5 text-muted">CarolCare · Datos de demostración</footer>
+          <footer className="mt-5 text-muted">CarolCare · Gestión de inventario</footer>
         </main>
       </div>
 

@@ -17,7 +17,7 @@ export function MonitoringCard({ showFooterLink, onViewSensors }: MonitoringCard
           <p className={`mt-0.5 ${uiTokens.muted}`}>Condiciones del almacén</p>
         </div>
         <Pill className="bg-[#e6f2eb] text-[#176049]">
-          <span className="size-1.5 rounded-full bg-current" /> Demo
+          <span className="size-1.5 rounded-full bg-current" /> En línea
         </Pill>
       </div>
       <div className="mt-4 grid gap-2.5">
