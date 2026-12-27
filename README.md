@@ -2,7 +2,7 @@
 
 Prototipo de panel web para la gestión de inventario de almacén: existencias, trazabilidad, clasificación ABC y monitoreo de condiciones. Desarrollado con React, TypeScript y Tailwind CSS.
 
-> **Estado:** autenticación, sesiones y CRUD de inventario están implementados en el backend. El frontend aún usa datos de ejemplo para inventario; IoT y RFID siguen simulados.
+> **Estado:** autenticación, sesiones y CRUD de inventario están implementados en el backend. El frontend usa datos de ejemplo por defecto y puede conectarse a la API; IoT y RFID siguen simulados.
 
 ## Funcionalidades
 
@@ -78,7 +78,17 @@ La aplicación estará disponible en `http://localhost:8443`. El puerto puede ca
 
 ## Backend en desarrollo
 
-La API ASP.NET Core 10 está en `backend/CarolCare.Api` y usa EF Core con SQL Server. En Development usa la instancia local `localhost\SQLEXPRESS` y la base aislada `CarolCareAuthDev`; las migraciones se aplican al iniciar. El frontend puede apuntar a esta API con `VITE_USE_MOCK_API=false` y `VITE_API_BASE_URL=http://localhost:4000/api` (ya indicadas en `.env.example`). Copia ese archivo a `.env` antes de arrancar Vite. La pantalla de acceso permite crear cuentas `OPERATOR`; las cuentas `ADMIN` y `WAREHOUSE_MANAGER` requieren alta protegida.
+La API ASP.NET Core 10 está en `backend/CarolCare.Api` y usa EF Core con SQL Server. En Development usa la instancia local `localhost\SQLEXPRESS` y la base aislada `CarolCareAuthDev`; las migraciones se aplican al iniciar. El frontend puede apuntar a esta API con `VITE_USE_MOCK_API=false` y `VITE_API_BASE_URL=http://localhost:4000/api` (ya indicadas en `.env.example`). Copia ese archivo a `.env` antes de arrancar Vite. La pantalla de acceso permite crear cuentas `OPERATOR`.
+
+Para crear el primer administrador en Development, establece `Auth__BootstrapAdmin__Name`, `Auth__BootstrapAdmin__Email` y `Auth__BootstrapAdmin__Password` en el entorno antes de iniciar la API. El backend crea esa cuenta solo cuando todavía no existe ningún `ADMIN`; el registro público sigue limitado a `OPERATOR`. Después de iniciar una vez, quita las variables de bootstrap.
+
+```powershell
+$env:Auth__BootstrapAdmin__Name = "Ana Morales"
+$env:Auth__BootstrapAdmin__Email = "ana@carolcare.local"
+$env:Auth__BootstrapAdmin__Password = Read-Host "Contraseña inicial"
+dotnet run --project backend/CarolCare.Api/CarolCare.Api.csproj
+Remove-Item Env:Auth__BootstrapAdmin__Name, Env:Auth__BootstrapAdmin__Email, Env:Auth__BootstrapAdmin__Password
+```
 
 ```bash
 dotnet build backend/CarolCare.sln
