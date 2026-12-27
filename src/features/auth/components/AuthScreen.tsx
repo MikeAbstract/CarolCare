@@ -169,27 +169,6 @@ export function AuthScreen({ error, isSubmitting, onLogin, onClearError }: AuthS
                 {isSubmitting ? 'Ingresando...' : 'Entrar al panel'} <Icon name="arrow" size={17} />
               </button>
             </form>
-
-            <div className="mt-6 rounded-[11px] border border-line bg-[#f5f8f7] p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold tracking-[.08em] text-emerald">
-                  CUENTA DE DEMOSTRACIÓN
-                </p>
-                <button
-                  type="button"
-                  onClick={fillDemoCredentials}
-                  className="text-xs font-bold text-emerald underline underline-offset-2 hover:text-ink"
-                >
-                  Rellenar datos
-                </button>
-              </div>
-              <p className="mt-1.5 text-xs text-muted">
-                Correo: <strong className="text-ink">{DEMO_CREDENTIALS.email}</strong>
-              </p>
-              <p className="mt-0.5 text-xs text-muted">
-                Contraseña: <strong className="text-ink">{DEMO_CREDENTIALS.password}</strong>
-              </p>
-            </div>
           </section>
         </div>
       </main>
