@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { uiTokens } from '../../../core/theme/uiTokens'
 import { Icon } from '../../../shared/components/Icon'
-import { DEMO_CREDENTIALS } from '../constants/authConstants'
 import type { LoginPayload, RegisterPayload } from '../types/auth'
 
 interface AuthScreenProps {
@@ -21,8 +20,8 @@ export function AuthScreen({
 }: AuthScreenProps) {
   const [isRegistering, setIsRegistering] = useState(false)
   const [name, setName] = useState('')
-  const [email, setEmail] = useState<string>(DEMO_CREDENTIALS.email)
-  const [password, setPassword] = useState<string>(DEMO_CREDENTIALS.password)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = (e: FormEvent) => {
@@ -32,12 +31,6 @@ export function AuthScreen({
       return
     }
     void onLogin({ email, password })
-  }
-
-  const fillDemoCredentials = () => {
-    setEmail(DEMO_CREDENTIALS.email)
-    setPassword(DEMO_CREDENTIALS.password)
-    onClearError()
   }
 
   return (
@@ -210,31 +203,10 @@ export function AuthScreen({
               </button>
             </form>
 
-            {isRegistering ? (
+            {isRegistering && (
               <p className="mt-5 rounded-[11px] border border-line bg-[#f5f8f7] p-3.5 text-xs text-muted">
                 Las cuentas nuevas se crean con el rol Operador de inventario.
               </p>
-            ) : (
-              <div className="mt-6 rounded-[11px] border border-line bg-[#f5f8f7] p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold tracking-[.08em] text-emerald">
-                    CUENTA DE DEMOSTRACIÓN
-                  </p>
-                  <button
-                    type="button"
-                    onClick={fillDemoCredentials}
-                    className="text-xs font-bold text-emerald underline underline-offset-2 hover:text-ink"
-                  >
-                    Rellenar datos
-                  </button>
-                </div>
-                <p className="mt-1.5 text-xs text-muted">
-                  Correo: <strong className="text-ink">{DEMO_CREDENTIALS.email}</strong>
-                </p>
-                <p className="mt-0.5 text-xs text-muted">
-                  Contraseña: <strong className="text-ink">{DEMO_CREDENTIALS.password}</strong>
-                </p>
-              </div>
             )}
 
             <p className="mt-5 text-center text-sm text-muted">
