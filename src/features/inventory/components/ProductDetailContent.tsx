@@ -8,7 +8,7 @@ import { stockState } from '../utils/stockState'
 
 interface ProductDetailContentProps {
   product: Product
-  onEdit: (product: Product) => void
+  onEdit?: (product: Product) => void
 }
 
 export function ProductDetailContent({ product, onEdit }: ProductDetailContentProps) {
@@ -37,9 +37,11 @@ export function ProductDetailContent({ product, onEdit }: ProductDetailContentPr
           </div>
         ))}
       </dl>
-      <button className={`${uiTokens.primary} mt-6`} onClick={() => onEdit(product)}>
-        Actualizar / registrar movimiento
-      </button>
+      {onEdit && (
+        <button className={`${uiTokens.primary} mt-6`} onClick={() => onEdit(product)}>
+          Actualizar / registrar movimiento
+        </button>
+      )}
     </div>
   )
 }

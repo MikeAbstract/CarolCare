@@ -44,7 +44,8 @@ const modalTitles: Record<Exclude<ModalType, null>, string> = {
 }
 
 function App() {
-  const { user, authError, isSubmitting, login, logout, clearError } = useAuth()
+  const { user, canWrite, authError, isSubmitting, login, register, logout, clearError } =
+    useAuth()
   const {
     products,
     visibleProducts,
@@ -139,6 +140,7 @@ function App() {
         error={authError}
         isSubmitting={isSubmitting}
         onLogin={login}
+        onRegister={register}
         onClearError={clearError}
       />
     )
@@ -192,7 +194,7 @@ function App() {
             if (![0, 1, 2].includes(view)) go(1)
             setQuery(value)
           }}
-          onAddProduct={() => openForm()}
+          onAddProduct={canWrite ? () => openForm() : undefined}
           onOpenAlerts={() => {
             setAlertsRead(true)
             setModal('alerts')
@@ -368,7 +370,7 @@ function App() {
           />
         )}
         {modal === 'detail' && selected && (
-          <ProductDetailContent product={selected} onEdit={openForm} />
+          <ProductDetailContent product={selected} onEdit={canWrite ? openForm : undefined} />
         )}
         {modal === 'alerts' && (
           <AlertsContent

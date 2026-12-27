@@ -30,7 +30,7 @@ export function ProductFormContent({
     <form onSubmit={onSubmit} className="flex flex-1 flex-col">
       <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
         <p className="text-muted sm:col-span-2">
-          Los cambios se guardan durante esta sesión de demostración.
+          Los cambios se guardan en el inventario.
         </p>
 
         <label className="grid gap-1.5 font-semibold sm:col-span-2">

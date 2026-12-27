@@ -78,7 +78,7 @@ La aplicación estará disponible en `http://localhost:8443`. El puerto puede ca
 
 ## Backend en desarrollo
 
-La API ASP.NET Core 10 está en `backend/CarolCare.Api` y usa EF Core con SQL Server. En Development usa la instancia local `localhost\SQLEXPRESS` y la base aislada `CarolCareAuthDev`; las migraciones se aplican al iniciar.
+La API ASP.NET Core 10 está en `backend/CarolCare.Api` y usa EF Core con SQL Server. En Development usa la instancia local `localhost\SQLEXPRESS` y la base aislada `CarolCareAuthDev`; las migraciones se aplican al iniciar. El frontend puede apuntar a esta API con `VITE_USE_MOCK_API=false` y `VITE_API_BASE_URL=http://localhost:4000/api` (ya indicadas en `.env.example`). Copia ese archivo a `.env` antes de arrancar Vite. La pantalla de acceso permite crear cuentas `OPERATOR`; las cuentas `ADMIN` y `WAREHOUSE_MANAGER` requieren alta protegida.
 
 ```bash
 dotnet build backend/CarolCare.sln
@@ -88,4 +88,4 @@ dotnet run --project backend/CarolCare.Api/CarolCare.Api.csproj
 
 El backend genera una clave JWT temporal si `Auth:SigningKey` no está configurada en Development. Fuera de Development se debe establecer `Auth__SigningKey` mediante configuración segura.
 
-Endpoints disponibles: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/sessions` y `GET /api/inventory`. Los endpoints `POST /api/inventory`, `PATCH /api/inventory/{id}` y `DELETE /api/inventory/{id}` requieren `ADMIN` o `WAREHOUSE_MANAGER`. El registro público solo acepta el rol `OPERATOR`; cuentas administrativas requieren un proceso de alta protegido, que queda pendiente. La interfaz todavía no consume esta API.
+Endpoints disponibles: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/sessions` y `GET /api/inventory`. Los endpoints `POST /api/inventory`, `PATCH /api/inventory/{id}` y `DELETE /api/inventory/{id}` requieren `ADMIN` o `WAREHOUSE_MANAGER`.
