@@ -23,6 +23,7 @@ describe('AuthScreen', () => {
     await user.type(screen.getByLabelText('Nombre completo'), 'Ana Morales')
     await user.clear(screen.getByLabelText('Correo electrónico'))
     await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com')
+    expect(screen.getByLabelText('Contraseña')).toHaveProperty('minLength', 8)
     await user.clear(screen.getByLabelText('Contraseña'))
     await user.type(screen.getByLabelText('Contraseña'), 'StrongPass123!')
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
