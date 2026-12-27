@@ -9,6 +9,8 @@ export const seedProducts: Product[] = [
   { id: 6, name: 'Mascarillas quirúrgicas', type: 'Terminado', abc: 'A', tag: 'RFID', code: 'CC-00631', qty: 3150, optimal: 3500, model: 'EOQ', location: 'A · Estante 04', stage: 3, price: 9, supplier: 'Medisupply' },
   { id: 7, name: 'Solución salina', type: 'Materia prima', abc: 'B', tag: 'QR', code: 'CC-00712', qty: 140, optimal: 500, model: 'EOQ', location: 'B · Estante 04', stage: 0, price: 26, supplier: 'Química Norte' },
   { id: 8, name: 'Rollos de gasa', type: 'En proceso', abc: 'C', tag: 'QR', code: 'CC-00809', qty: 3000, optimal: 3200, model: 'JIT', location: 'A · Estante 05', stage: 2, price: 12, supplier: 'Medisupply' },
+  { id: 9, name: 'Batas quirurgicas', type: 'Suministros', abc: 'B', tag: 'QR', code: 'CC-00914', qty: 980, optimal: 750, model: 'JIT', location: 'B - Estante 05', stage: 1, price: 38, supplier: 'Medisupply' },
+  { id: 10, name: 'Jeringas descartables', type: 'Terminado', abc: 'C', tag: 'RFID', code: 'CC-01026', qty: 300, optimal: 800, model: 'EOQ', location: 'C - Estante 03', stage: 3, price: 6.5, supplier: 'Clinica Caribe' },
 ]
 
 export const abcStyles: Record<AbcClass, string> = {
