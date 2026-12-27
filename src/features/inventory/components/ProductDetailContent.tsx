@@ -8,10 +8,17 @@ import { stockState } from '../utils/stockState'
 
 interface ProductDetailContentProps {
   product: Product
+  isDeleting?: boolean
   onEdit?: (product: Product) => void
+  onDelete?: (id: number) => void
 }
 
-export function ProductDetailContent({ product, onEdit }: ProductDetailContentProps) {
+export function ProductDetailContent({
+  product,
+  isDeleting = false,
+  onEdit,
+  onDelete,
+}: ProductDetailContentProps) {
   const details = [
     ['Tipo', product.type],
     ['Clasificación ABC', product.abc],
@@ -37,10 +44,23 @@ export function ProductDetailContent({ product, onEdit }: ProductDetailContentPr
           </div>
         ))}
       </dl>
-      {onEdit && (
-        <button className={`${uiTokens.primary} mt-6`} onClick={() => onEdit(product)}>
-          Actualizar / registrar movimiento
-        </button>
+      {(onEdit || onDelete) && (
+        <div className="mt-6 flex flex-wrap gap-2">
+          {onEdit && (
+            <button className={uiTokens.primary} onClick={() => onEdit(product)}>
+              Actualizar / registrar movimiento
+            </button>
+          )}
+          {onDelete && (
+            <button
+              className="min-h-11 rounded-[9px] border border-[#e8b9b3] px-3.5 font-bold text-[#9d352b] hover:bg-[#fff5f3] disabled:opacity-60"
+              disabled={isDeleting}
+              onClick={() => onDelete(product.id)}
+            >
+              {isDeleting ? 'Eliminando...' : 'Eliminar producto'}
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

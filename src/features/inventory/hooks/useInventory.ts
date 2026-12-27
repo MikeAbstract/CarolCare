@@ -11,6 +11,7 @@ export function useInventory({ enabled = true }: UseInventoryOptions = {}) {
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [stage, setStage] = useState<number | null>(null)
@@ -119,11 +120,27 @@ export function useInventory({ enabled = true }: UseInventoryOptions = {}) {
     [products],
   )
 
+  const deleteProduct = useCallback(async (id: number): Promise<boolean> => {
+    setIsDeleting(true)
+    setError(null)
+    try {
+      await inventoryService.delete(id)
+      setProducts(items => items.filter(product => product.id !== id))
+      return true
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar el producto.')
+      return false
+    } finally {
+      setIsDeleting(false)
+    }
+  }, [])
+
   return {
     products,
     visibleProducts,
     isLoading,
     isSaving,
+    isDeleting,
     error,
     totalUnits,
     totalValue,
@@ -143,6 +160,7 @@ export function useInventory({ enabled = true }: UseInventoryOptions = {}) {
     setShowFilters,
     resetFilters,
     saveProduct,
+    deleteProduct,
     refreshProducts: loadProducts,
   }
 }

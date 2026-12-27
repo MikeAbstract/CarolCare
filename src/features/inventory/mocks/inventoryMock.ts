@@ -41,4 +41,8 @@ export const inventoryMock = {
     memoryProducts = memoryProducts.map(p => (p.id === id ? product : p))
     return product
   },
+
+  async delete(id: number): Promise<void> {
+    memoryProducts = memoryProducts.filter(product => product.id !== id)
+  },
 }

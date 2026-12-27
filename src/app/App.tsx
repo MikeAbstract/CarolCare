@@ -50,6 +50,7 @@ function App() {
     products,
     visibleProducts,
     isSaving,
+    isDeleting,
     error: inventoryError,
     totalUnits,
     totalValue,
@@ -69,6 +70,7 @@ function App() {
     setShowFilters,
     resetFilters,
     saveProduct,
+    deleteProduct,
     refreshProducts,
   } = useInventory({ enabled: Boolean(user) })
 
@@ -113,6 +115,17 @@ function App() {
     setAlertsRead(false)
     setModal(null)
     setNotice(selected ? 'Registro actualizado' : 'Producto registrado')
+  }
+
+  const handleDeleteProduct = async (id: number) => {
+    const product = products.find(item => item.id === id)
+    if (!product || !window.confirm(`¿Eliminar el producto "${product.name}"?`)) return
+
+    const ok = await deleteProduct(id)
+    if (!ok) return
+    setModal(null)
+    setSelected(null)
+    setNotice('Producto eliminado')
   }
 
   const handleExportCsv = () => {
@@ -370,7 +383,12 @@ function App() {
           />
         )}
         {modal === 'detail' && selected && (
-          <ProductDetailContent product={selected} onEdit={canWrite ? openForm : undefined} />
+          <ProductDetailContent
+            product={selected}
+            isDeleting={isDeleting}
+            onEdit={canWrite ? openForm : undefined}
+            onDelete={canWrite ? handleDeleteProduct : undefined}
+          />
         )}
         {modal === 'alerts' && (
           <AlertsContent
