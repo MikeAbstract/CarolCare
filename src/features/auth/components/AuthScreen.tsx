@@ -2,22 +2,35 @@ import { useState, type FormEvent } from 'react'
 import { uiTokens } from '../../../core/theme/uiTokens'
 import { Icon } from '../../../shared/components/Icon'
 import { DEMO_CREDENTIALS } from '../constants/authConstants'
-import type { LoginPayload } from '../types/auth'
+import type { LoginPayload, RegisterPayload } from '../types/auth'
 
 interface AuthScreenProps {
   error: string | null
   isSubmitting: boolean
   onLogin: (credentials: LoginPayload) => Promise<boolean>
+  onRegister: (payload: RegisterPayload) => Promise<boolean>
   onClearError: () => void
 }
 
-export function AuthScreen({ error, isSubmitting, onLogin, onClearError }: AuthScreenProps) {
+export function AuthScreen({
+  error,
+  isSubmitting,
+  onLogin,
+  onRegister,
+  onClearError,
+}: AuthScreenProps) {
+  const [isRegistering, setIsRegistering] = useState(false)
+  const [name, setName] = useState('')
   const [email, setEmail] = useState<string>(DEMO_CREDENTIALS.email)
   const [password, setPassword] = useState<string>(DEMO_CREDENTIALS.password)
   const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
+    if (isRegistering) {
+      void onRegister({ name, email, password })
+      return
+    }
     void onLogin({ email, password })
   }
 
@@ -101,10 +114,12 @@ export function AuthScreen({ error, isSubmitting, onLogin, onClearError }: AuthS
               id="auth-title"
               className="mt-1.5 text-[28px] leading-tight font-extrabold tracking-[-.04em] text-ink"
             >
-              Iniciar sesión
+              {isRegistering ? 'Crear cuenta' : 'Iniciar sesión'}
             </h2>
             <p className="mt-1.5 text-muted">
-              Ingresa tus credenciales para acceder al panel de inventario.
+              {isRegistering
+                ? 'Crea una cuenta para acceder al panel de inventario.'
+                : 'Ingresa tus credenciales para acceder al panel de inventario.'}
             </p>
 
             {error && (
@@ -118,6 +133,24 @@ export function AuthScreen({ error, isSubmitting, onLogin, onClearError }: AuthS
             )}
 
             <form onSubmit={handleSubmit} className="mt-6 grid gap-4">
+              {isRegistering && (
+                <label className="grid gap-1.5 font-semibold">
+                  Nombre completo
+                  <input
+                    type="text"
+                    required
+                    autoComplete="name"
+                    className={uiTokens.field}
+                    value={name}
+                    onChange={e => {
+                      setName(e.target.value)
+                      onClearError()
+                    }}
+                    placeholder="Ana Morales"
+                  />
+                </label>
+              )}
+
               <label className="grid gap-1.5 font-semibold">
                 Correo electrónico
                 <input
@@ -166,30 +199,57 @@ export function AuthScreen({ error, isSubmitting, onLogin, onClearError }: AuthS
                 disabled={isSubmitting}
                 className={`${uiTokens.primary} mt-1 w-full disabled:cursor-not-allowed disabled:opacity-60`}
               >
-                {isSubmitting ? 'Ingresando...' : 'Entrar al panel'} <Icon name="arrow" size={17} />
+                {isSubmitting
+                  ? isRegistering
+                    ? 'Creando cuenta...'
+                    : 'Ingresando...'
+                  : isRegistering
+                    ? 'Crear cuenta'
+                    : 'Entrar al panel'}{' '}
+                <Icon name="arrow" size={17} />
               </button>
             </form>
 
-            <div className="mt-6 rounded-[11px] border border-line bg-[#f5f8f7] p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold tracking-[.08em] text-emerald">
-                  CUENTA DE DEMOSTRACIÓN
+            {isRegistering ? (
+              <p className="mt-5 rounded-[11px] border border-line bg-[#f5f8f7] p-3.5 text-xs text-muted">
+                Las cuentas nuevas se crean con el rol Operador de inventario.
+              </p>
+            ) : (
+              <div className="mt-6 rounded-[11px] border border-line bg-[#f5f8f7] p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold tracking-[.08em] text-emerald">
+                    CUENTA DE DEMOSTRACIÓN
+                  </p>
+                  <button
+                    type="button"
+                    onClick={fillDemoCredentials}
+                    className="text-xs font-bold text-emerald underline underline-offset-2 hover:text-ink"
+                  >
+                    Rellenar datos
+                  </button>
+                </div>
+                <p className="mt-1.5 text-xs text-muted">
+                  Correo: <strong className="text-ink">{DEMO_CREDENTIALS.email}</strong>
                 </p>
-                <button
-                  type="button"
-                  onClick={fillDemoCredentials}
-                  className="text-xs font-bold text-emerald underline underline-offset-2 hover:text-ink"
-                >
-                  Rellenar datos
-                </button>
+                <p className="mt-0.5 text-xs text-muted">
+                  Contraseña: <strong className="text-ink">{DEMO_CREDENTIALS.password}</strong>
+                </p>
               </div>
-              <p className="mt-1.5 text-xs text-muted">
-                Correo: <strong className="text-ink">{DEMO_CREDENTIALS.email}</strong>
-              </p>
-              <p className="mt-0.5 text-xs text-muted">
-                Contraseña: <strong className="text-ink">{DEMO_CREDENTIALS.password}</strong>
-              </p>
-            </div>
+            )}
+
+            <p className="mt-5 text-center text-sm text-muted">
+              {isRegistering ? '¿Ya tienes una cuenta?' : '¿No tienes una cuenta?'}{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRegistering(value => !value)
+                  onClearError()
+                }}
+                className="font-bold text-emerald underline underline-offset-2 hover:text-ink"
+              >
+                {isRegistering ? 'Iniciar sesión' : 'Crear cuenta'}
+              </button>
+            </p>
           </section>
         </div>
       </main>

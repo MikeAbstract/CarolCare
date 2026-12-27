@@ -53,4 +53,19 @@ export const inventoryService = {
       throw extractApiError(error)
     }
   },
+
+  async delete(id: number): Promise<void> {
+    if (env.useMockApi) {
+      return inventoryMock.delete(id)
+    }
+
+    try {
+      const { data } = await httpClient.delete<ApiResponse<{ message: string }>>(
+        `/inventory/${id}`,
+      )
+      unwrapApiResponse(data)
+    } catch (error) {
+      throw extractApiError(error)
+    }
+  },
 }

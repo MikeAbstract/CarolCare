@@ -32,6 +32,7 @@ import { ToastNotice } from '../shared/components/ToastNotice'
 import { navItems, viewSummaries } from '../shared/constants/navigation'
 import { useCurrentDate } from '../shared/hooks/useCurrentDate'
 import { money, units } from '../shared/utils/formatters'
+import { env } from '../core/config/env'
 
 type ModalType = 'add' | 'edit' | 'detail' | 'alerts' | 'profile' | null
 
@@ -44,11 +45,26 @@ const modalTitles: Record<Exclude<ModalType, null>, string> = {
 }
 
 function App() {
-  const { user, authError, isSubmitting, login, logout, clearError } = useAuth()
+  const {
+    user,
+    canWrite,
+    authError,
+    isSubmitting,
+    login,
+    register,
+    logout,
+    sessions,
+    currentSessionId,
+    isLoadingSessions,
+    sessionsError,
+    loadSessions,
+    clearError,
+  } = useAuth()
   const {
     products,
     visibleProducts,
     isSaving,
+    isDeleting,
     error: inventoryError,
     totalUnits,
     totalValue,
@@ -68,6 +84,7 @@ function App() {
     setShowFilters,
     resetFilters,
     saveProduct,
+    deleteProduct,
     refreshProducts,
   } = useInventory({ enabled: Boolean(user) })
 
@@ -85,6 +102,10 @@ function App() {
     const timer = window.setTimeout(() => setNotice(''), 3500)
     return () => window.clearTimeout(timer)
   }, [notice])
+
+  useEffect(() => {
+    if (modal === 'profile') void loadSessions()
+  }, [modal, loadSessions])
 
   const go = (next: number) => {
     setView(next)
@@ -114,6 +135,17 @@ function App() {
     setNotice(selected ? 'Registro actualizado' : 'Producto registrado')
   }
 
+  const handleDeleteProduct = async (id: number) => {
+    const product = products.find(item => item.id === id)
+    if (!product || !window.confirm(`¿Eliminar el producto "${product.name}"?`)) return
+
+    const ok = await deleteProduct(id)
+    if (!ok) return
+    setModal(null)
+    setSelected(null)
+    setNotice('Producto eliminado')
+  }
+
   const handleExportCsv = () => {
     inventoryExportService.exportCsv(products)
     setNotice('Reporte CSV descargado')
@@ -139,6 +171,7 @@ function App() {
         error={authError}
         isSubmitting={isSubmitting}
         onLogin={login}
+        onRegister={register}
         onClearError={clearError}
       />
     )
@@ -192,7 +225,7 @@ function App() {
             if (![0, 1, 2].includes(view)) go(1)
             setQuery(value)
           }}
-          onAddProduct={() => openForm()}
+          onAddProduct={canWrite ? () => openForm() : undefined}
           onOpenAlerts={() => {
             setAlertsRead(true)
             setModal('alerts')
@@ -368,7 +401,12 @@ function App() {
           />
         )}
         {modal === 'detail' && selected && (
-          <ProductDetailContent product={selected} onEdit={openForm} />
+          <ProductDetailContent
+            product={selected}
+            isDeleting={isDeleting}
+            onEdit={canWrite ? openForm : undefined}
+            onDelete={canWrite ? handleDeleteProduct : undefined}
+          />
         )}
         {modal === 'alerts' && (
           <AlertsContent
@@ -383,7 +421,18 @@ function App() {
             }}
           />
         )}
-        {modal === 'profile' && <ProfileContent user={user} onLogout={handleLogout} />}
+        {modal === 'profile' && (
+          <ProfileContent
+            user={user}
+            sessions={sessions}
+            currentSessionId={currentSessionId}
+            isLoadingSessions={isLoadingSessions}
+            sessionsError={sessionsError}
+            isMockMode={env.useMockApi}
+            onLogout={handleLogout}
+            onRefreshSessions={() => void loadSessions()}
+          />
+        )}
       </DrawerDialog>
 
       <ToastNotice message={notice} />

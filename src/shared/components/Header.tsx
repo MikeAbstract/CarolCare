@@ -8,7 +8,7 @@ interface HeaderProps {
   unreadAlertsCount: number
   onOpenMenu: () => void
   onQueryChange: (value: string) => void
-  onAddProduct: () => void
+  onAddProduct?: () => void
   onOpenAlerts: () => void
 }
 
@@ -51,11 +51,13 @@ export function Header({
         </label>
 
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-          <button onClick={onAddProduct} className={uiTokens.primary}>
-            <Icon name="plus" size={19} />
-            <span className="sm:hidden">Registrar</span>
-            <span className="hidden sm:inline">Registrar producto / movimiento</span>
-          </button>
+          {onAddProduct && (
+            <button onClick={onAddProduct} className={uiTokens.primary}>
+              <Icon name="plus" size={19} />
+              <span className="sm:hidden">Registrar</span>
+              <span className="hidden sm:inline">Registrar producto / movimiento</span>
+            </button>
+          )}
           <button
             className={`${uiTokens.control} relative w-11 px-0`}
             aria-label={

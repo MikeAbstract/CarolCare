@@ -9,12 +9,14 @@ export function useAuth() {
   const [sessions, setSessions] = useState<AuthSession[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoadingSessions, setIsLoadingSessions] = useState(false)
+  const [sessionsError, setSessionsError] = useState<string | null>(null)
   const [authError, setAuthError] = useState<string | null>(null)
 
   const clearLocalSession = useCallback(() => {
     tokenStorage.clear()
     setUser(null)
     setSessions([])
+    setSessionsError(null)
   }, [])
 
   useEffect(() => {
@@ -77,9 +79,13 @@ export function useAuth() {
 
   const loadSessions = useCallback(async () => {
     setIsLoadingSessions(true)
+    setSessionsError(null)
     try {
       const data = await authService.listSessions()
       setSessions(data)
+    } catch (error) {
+      setSessions([])
+      setSessionsError(error instanceof Error ? error.message : 'No se pudieron cargar las sesiones.')
     } finally {
       setIsLoadingSessions(false)
     }
@@ -102,6 +108,7 @@ export function useAuth() {
     sessions,
     isSubmitting,
     isLoadingSessions,
+    sessionsError,
     authError,
     login,
     register,
